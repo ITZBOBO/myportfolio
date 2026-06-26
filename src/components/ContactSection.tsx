@@ -121,7 +121,7 @@ const ContactSection = () => {
                     Location
                   </h3>
                   <p className="text-muted-foreground">
-                    Mowe, Ogun State, Nigeria
+                    Lagos, Nigeria
                   </p>
                   <p className="text-xs text-muted-foreground/70 mt-1">
                     Open to remote opportunities worldwide

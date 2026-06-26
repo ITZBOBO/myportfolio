@@ -64,6 +64,60 @@
     --sidebar-border: 220 20% 18%;
     --sidebar-ring: 190 95% 50%;
   }
+
+  .theme-matrix {
+    --background: 120 40% 3%;
+    --foreground: 120 40% 98%;
+    --card: 120 30% 6%;
+    --card-foreground: 120 40% 98%;
+    --popover: 120 30% 6%;
+    --popover-foreground: 120 40% 98%;
+    --primary: 120 100% 45%; /* Matrix Green */
+    --primary-foreground: 222 60% 6%;
+    --secondary: 120 70% 40%;
+    --secondary-foreground: 120 40% 98%;
+    --accent: 120 70% 40%;
+    --accent-foreground: 120 40% 98%;
+    --border: 120 20% 12%;
+    --input: 120 20% 10%;
+    --ring: 120 100% 45%;
+  }
+
+  .theme-sunset {
+    --background: 335 45% 6%;
+    --foreground: 210 40% 98%;
+    --card: 335 40% 10%;
+    --card-foreground: 210 40% 98%;
+    --popover: 335 40% 10%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 38 100% 50%; /* Sunset Gold */
+    --primary-foreground: 222 60% 6%;
+    --secondary: 325 90% 60%; /* Neon Pink */
+    --secondary-foreground: 210 40% 98%;
+    --accent: 325 90% 60%;
+    --accent-foreground: 210 40% 98%;
+    --border: 335 20% 16%;
+    --input: 335 20% 12%;
+    --ring: 38 100% 50%;
+  }
+
+  .theme-purple {
+    --background: 275 40% 6%;
+    --foreground: 210 40% 98%;
+    --card: 275 35% 10%;
+    --card-foreground: 210 40% 98%;
+    --popover: 275 35% 10%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 275 90% 65%; /* Cyber Purple */
+    --primary-foreground: 222 60% 6%;
+    --secondary: 100 85% 55%; /* Neon Green */
+    --secondary-foreground: 210 40% 98%;
+    --accent: 100 85% 55%;
+    --accent-foreground: 210 40% 98%;
+    --border: 275 20% 16%;
+    --input: 275 20% 12%;
+    --ring: 275 90% 65%;
+  }
 }
 
 @layer base {

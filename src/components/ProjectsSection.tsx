@@ -36,15 +36,37 @@ function useScrollAnimation({ threshold = 0.1 } = {}) {
 // --- Data ---
 const projects = [
   {
-    title: 'RUNSA Voting System',
-    description: 'A full-stack SaaS/dashboard application featuring secure role-based access control, real-time election results, and candidate management.',
+    title: 'Sociobud',
+    description: 'An AI-powered brand visibility and social media management platform that simplifies scheduling, content creation with AI, and cross-platform analytics with a custom Brand Visibility Score.',
     category: 'Web App',
     status: 'Live',
-    features: ['Role-based Access', 'Real-time Results', 'Audit Logging'],
+    features: ['AI Caption & Hashtag Generator', 'Unified Analytics Dashboard', 'Interactive Visibility Score Gauge', 'Smart Post Scheduling'],
+    tags: ['Next.js', 'React', 'TypeScript', 'GSAP', 'Recharts', 'PostCSS'],
+    githubUrl: 'https://github.com/ITZBOBO/sociobud',
+    liveUrl: '#',
+    image: 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&q=80&w=1600'
+  },
+  {
+    title: 'RUNSA Voting System',
+    description: "A secure, full-stack student association election voting application built for Redeemer's University, featuring real-time results, role-based access, and detailed audit logging.",
+    category: ['Web App', 'Mobile'],
+    status: 'Live',
+    features: ['Role-based Access Control', 'Real-time Election Results', 'Audit Logging'],
     tags: ['Next.js', 'React', 'Node.js', 'Express', 'Prisma', 'Redis'],
     githubUrl: 'https://github.com/ITZBOBO',
-    liveUrl: '#',
+    liveUrl: 'https://voting-frontend-cyan-nine.vercel.app/login',
     image: 'https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&q=80&w=1600'
+  },
+  {
+    title: 'Hostel Complaint System',
+    description: "A dedicated student housing management system built for Redeemer's University to modernize hostel administration and complaint tracking dynamically.",
+    category: ['Web App', 'Mobile'],
+    status: 'Live',
+    features: ['Issue Tracking & Ticket System', 'Student Dashboard', 'Real-time Updates'],
+    tags: ['TypeScript', 'Next.js', 'React'],
+    githubUrl: 'https://github.com/ITZBOBO/Hostel-Complain-App',
+    liveUrl: 'https://hostel-complain-app-e7go.vercel.app/login',
+    image: 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&q=80&w=1600'
   },
   {
     title: 'TechStream E-Commerce',
@@ -89,17 +111,6 @@ const projects = [
     githubUrl: 'https://github.com/ITZBOBO/BlogApp.git',
     liveUrl: '#',
     image: '/blog_api_structure.png'
-  },
-  {
-    title: 'Hostel Complaint System',
-    description: 'A unique problem-solving application that modernizes hostel management by allowing students to submit, track, and resolve complaints dynamically.',
-    category: 'Web App',
-    status: 'Live',
-    features: ['Issue Tracking', 'Student Dashboard', 'Real-time Updates'],
-    tags: ['TypeScript', 'Next.js', 'React'],
-    githubUrl: 'https://github.com/ITZBOBO/Hostel-Complain-App',
-    liveUrl: 'https://hostel-complain-app.vercel.app',
-    image: 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&q=80&w=1600'
   }
 ];
 
@@ -322,6 +333,10 @@ const PreviewModal = ({ project, onClose }) => {
 };
 
 const ProjectCard = ({ title, description, tags, githubUrl, liveUrl = undefined, category, onClick }) => {
+  const isMobileCat = Array.isArray(category) ? category.includes('Mobile') : category === 'Mobile';
+  const isDataCat = Array.isArray(category) ? category.includes('Data') : category === 'Data';
+  const isToolsCat = Array.isArray(category) ? category.includes('Tools') : category === 'Tools';
+
   return (
     <div
       className="group relative bg-[hsl(var(--card))] rounded-xl p-6 hover:border-[hsl(var(--primary)/0.5)] border border-[hsl(var(--border)/0.5)] transition-all duration-300 flex flex-col h-full cursor-pointer overflow-hidden"
@@ -334,13 +349,13 @@ const ProjectCard = ({ title, description, tags, githubUrl, liveUrl = undefined,
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center gap-3">
           <div className="text-[hsl(var(--primary))] group-hover:text-[hsl(var(--primary))] transition-colors">
-            {category === 'Mobile' ? <Smartphone size={24} strokeWidth={1.5} /> :
-              category === 'Data' ? <Database size={24} strokeWidth={1.5} /> :
-                category === 'Tools' ? <Terminal size={24} strokeWidth={1.5} /> :
+            {isMobileCat ? <Smartphone size={24} strokeWidth={1.5} /> :
+              isDataCat ? <Database size={24} strokeWidth={1.5} /> :
+                isToolsCat ? <Terminal size={24} strokeWidth={1.5} /> :
                   <Monitor size={24} strokeWidth={1.5} />}
           </div>
           <span className="text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] border border-[hsl(var(--border))] px-2 py-0.5 rounded-full">
-            {category}
+            {Array.isArray(category) ? category.join(' / ') : category}
           </span>
         </div>
         <div className="flex gap-4 text-[hsl(var(--muted-foreground))]">
@@ -415,7 +430,8 @@ const ProjectsSection = () => {
 
   // Filter projects based on active category
   const filteredProjects = projects.filter(project =>
-    activeCategory === 'All' || project.category === activeCategory
+    activeCategory === 'All' ||
+    (Array.isArray(project.category) ? project.category.includes(activeCategory) : project.category === activeCategory)
   );
 
   useEffect(() => {
@@ -430,28 +446,6 @@ const ProjectsSection = () => {
     <div className="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))] font-mono">
       {/* INJECTED STYLES: Keep existing style block */}
       <style>{`
-        :root {
-          --background: 226 50% 7%;
-          --foreground: 210 40% 98%;
-          --card: 226 45% 10%;
-          --card-foreground: 210 40% 98%;
-          --popover: 226 45% 10%;
-          --popover-foreground: 210 40% 98%;
-          --primary: 190 95% 50%;
-          --primary-foreground: 222 60% 6%;
-          --secondary: 265 90% 65%;
-          --secondary-foreground: 210 40% 98%;
-          --muted: 222 25% 16%;
-          --muted-foreground: 215 20% 70%;
-          --accent: 265 90% 65%;
-          --accent-foreground: 210 40% 98%;
-          --destructive: 0 84% 60%;
-          --destructive-foreground: 210 40% 98%;
-          --border: 220 20% 18%;
-          --input: 220 20% 14%;
-          --ring: 190 95% 50%;
-          --radius: 0.75rem;
-        }
         .grid-pattern {
             background-image: 
                 linear-gradient(hsl(var(--primary) / 0.03) 1px, transparent 1px),

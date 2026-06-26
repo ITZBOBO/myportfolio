@@ -181,7 +181,7 @@ const ProfileCard3D = () => {
             {/* Location */}
             <div className="flex items-center justify-center gap-2 text-muted-foreground mb-6">
               <MapPin className="w-4 h-4 text-primary" />
-              <span className="text-sm">MOWE OGUN STATE, NIGERIA</span>
+              <span className="text-sm">LAGOS, NIGERIA</span>
             </div>
 
             {/* Stats */}

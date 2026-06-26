@@ -93,23 +93,6 @@ export default function App() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
 
-        :root {
-          /* Cyber Navy Theme */
-          --background: 226 40% 7%;
-          --foreground: 210 20% 98%;
-
-          --card: 226 30% 10%;
-          
-          /* Muted Accents */
-          --primary: 190 80% 60%; 
-          --secondary: 265 70% 70%; 
-
-          --muted: 222 25% 16%;
-          --muted-foreground: 215 20% 70%;
-          
-          --radius: 0.75rem;
-        }
-
         body {
           font-family: 'JetBrains Mono', monospace;
         }
@@ -211,7 +194,7 @@ function BioRotator() {
     },
     {
       label: "03 // THE VISION",
-      text: "Founder of Shazeat. My journey started from curiosity—wanting to understand how digital products work. Now I build portfolios, web apps, and creative interfaces."
+      text: "Founder of Itzbobo. My journey started from curiosity—wanting to understand how digital products work. Now I build portfolios, web apps, and creative interfaces."
     },
     {
       label: "04 // OFFLINE",

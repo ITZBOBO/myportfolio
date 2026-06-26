@@ -7,12 +7,12 @@ const Footer = () => {
           {/* Logo */}
           <div className="flex items-center gap-2">
             <Code className="w-5 h-5 text-primary" />
-            <span className="font-display font-bold neon-text">SHAZEAT.DEV</span>
+            <span className="font-display font-bold neon-text">ITZBOBO.DEV</span>
           </div>
 
           {/* Copyright */}
           <p className="font-mono text-sm text-muted-foreground">
-            © {currentYear} AGBOOLA ENOCH. Built with {'SHAZEAT '}
+            © {currentYear} AGBOOLA ENOCH. Built with {'ITZBOBO '}
             <span className="text-secondary">{'<'}</span>
             <span className="text-primary">code</span>
             <span className="text-secondary">{' />'}</span>

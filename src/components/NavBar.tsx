@@ -21,7 +21,7 @@ const NavBar = () => {
           {/* Logo */}
           <a href="#home" className="flex items-center gap-2 group">
             <AtSign className="w-6 h-6 text-primary group-hover:text-secondary transition-colors" />
-            <span className="font-display font-bold text-lg neon-text">SHAZEAT.DEV</span>
+            <span className="font-display font-bold text-lg neon-text">ITZBOBO.DEV</span>
           </a>
 
           {/* Desktop Nav */}

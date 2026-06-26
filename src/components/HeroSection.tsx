@@ -1,12 +1,14 @@
+import { useState } from 'react';
 import ProfileCard3D from './ProfileCard3D';
+import TerminalView from './TerminalView';
 import TypingText from './TypingText';
 import { ChevronDown } from 'lucide-react';
-
-
 
 const heroTexts = ['Pixel-Perfect', 'Creative', 'Passionate', 'Performance-Driven'];
 
 const HeroSection = () => {
+  const [activeView, setActiveView] = useState<'card' | 'terminal'>('card');
+
   return (
     <section id="home" className="relative min-h-screen flex items-center justify-center py-20 overflow-hidden">
       {/* Background effects */}
@@ -50,9 +52,44 @@ const HeroSection = () => {
             </div>
           </div>
 
-          {/* Right content - 3D Card */}
-          <div className="order-1 lg:order-2 animate-scale-in" style={{ animationDelay: '400ms' }}>
-            <ProfileCard3D />
+          {/* Right content - 3D Card & Terminal Toggle */}
+          <div className="order-1 lg:order-2 flex flex-col justify-center animate-scale-in" style={{ animationDelay: '400ms' }}>
+            {/* View Toggle */}
+            <div className="flex justify-center gap-4 mb-6 font-mono">
+              <button
+                onClick={() => setActiveView('card')}
+                className={`px-4 py-1.5 rounded-full text-xs uppercase tracking-wider transition-all duration-300 border cursor-pointer ${
+                  activeView === 'card'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-[0_0_15px_hsl(var(--primary)/0.4)]'
+                    : 'bg-black/40 text-muted-foreground border-primary/20 hover:border-primary/50'
+                }`}
+              >
+                {'{'} profile {'}'}
+              </button>
+              <button
+                onClick={() => setActiveView('terminal')}
+                className={`px-4 py-1.5 rounded-full text-xs uppercase tracking-wider transition-all duration-300 border cursor-pointer ${
+                  activeView === 'terminal'
+                    ? 'bg-secondary text-secondary-foreground border-secondary shadow-[0_0_15px_hsl(var(--secondary)/0.4)]'
+                    : 'bg-black/40 text-muted-foreground border-secondary/20 hover:border-secondary/50'
+                }`}
+              >
+                {'>'} terminal()
+              </button>
+            </div>
+
+            {/* Display View */}
+            <div className="relative min-h-[400px] w-full flex items-center justify-center">
+              {activeView === 'card' ? (
+                <div className="w-full animate-in fade-in zoom-in-95 duration-300">
+                  <ProfileCard3D />
+                </div>
+              ) : (
+                <div className="w-full animate-in fade-in zoom-in-95 duration-300">
+                  <TerminalView />
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
