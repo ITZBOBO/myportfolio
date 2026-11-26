@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Palette, Volume2, VolumeX } from 'lucide-react';
+import { Palette, Volume2, VolumeX, Car } from 'lucide-react';
+import { CAR_STORAGE_KEY, CAR_TOGGLE_EVENT } from './ScrollTruck';
 
 type Theme = 'navy' | 'matrix' | 'sunset' | 'purple';
 
@@ -59,6 +60,15 @@ const ThemeSelector = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTheme, setActiveTheme] = useState<Theme>('navy');
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [carEnabled, setCarEnabled] = useState(() => localStorage.getItem(CAR_STORAGE_KEY) !== 'hidden');
+
+  const toggleCar = () => {
+    const next = !carEnabled;
+    setCarEnabled(next);
+    localStorage.setItem(CAR_STORAGE_KEY, next ? 'visible' : 'hidden');
+    window.dispatchEvent(new Event(CAR_TOGGLE_EVENT));
+    if (soundEnabled) playBeepSound();
+  };
 
   // Sync theme on mount
   useEffect(() => {
@@ -167,6 +177,20 @@ const ThemeSelector = () => {
           title={soundEnabled ? 'Disable retro sound FX' : 'Enable retro sound FX'}
         >
           {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+        </button>
+
+        {/* Scroll Car Toggle (desktop only, matches where the car renders) */}
+        <button
+          onClick={toggleCar}
+          className={`hidden lg:block p-1.5 rounded-lg border transition-all duration-300 cursor-pointer ${
+            carEnabled
+              ? 'border-primary/60 text-primary bg-primary/10'
+              : 'border-primary/20 text-muted-foreground hover:border-primary/50'
+          }`}
+          title={carEnabled ? 'Hide scroll car' : 'Show scroll car'}
+          aria-label={carEnabled ? 'Hide scroll car' : 'Show scroll car'}
+        >
+          <Car size={14} />
         </button>
       </div>
     </div>

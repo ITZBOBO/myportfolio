@@ -1,277 +1,107 @@
-import { useState } from 'react';
-import SkillBar from './SkillBar';
-import { Code2, Database, Palette, Cloud } from 'lucide-react';
 import useScrollAnimation from '@/hooks/useScrollAnimation';
-import { cn } from '@/lib/utils';
-import {
-  Radar,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  ResponsiveContainer,
-  Tooltip
-} from 'recharts';
 
-const skills = {
-  frontend: [
-    { name: 'React / Next.js', level: 90 },
-    { name: 'TypeScript', level: 85 },
-    { name: 'Tailwind CSS', level: 92 },
-    { name: 'Three.js / WebGL', level: 72 },
-    { name: 'HTML5 / CSS3', level: 95 },
-  ],
-  backend: [
-    { name: 'Node.js / Express', level: 88 },
-    { name: 'Databases (MongoDB / Prisma)', level: 82 },
-    { name: 'Real-time (Socket.io)', level: 80 },
-    { name: 'PostgreSQL / SQL', level: 70 },
-    { name: 'Firebase', level: 75 },
-  ],
-  design: [
-    { name: 'UI/UX Design (Figma)', level: 80 },
-    { name: '3D Web Layouts', level: 75 },
-    { name: 'Responsive Web Design', level: 90 },
-    { name: 'Wireframing / Prototyping', level: 78 },
-  ],
-  devops: [
-    { name: 'Git / GitHub', level: 88 },
-    { name: 'CI/CD (Vercel / Netlify)', level: 90 },
-    { name: 'Redis / Caching', level: 70 },
-    { name: 'State Management (Redux/Context)', level: 85 },
-  ],
-};
+interface SkillItem {
+  name: string;
+  level: number;
+  icon: string;
+}
 
-const radarData = [
-  { subject: 'Frontend', value: 90 },
-  { subject: 'Backend', value: 88 },
-  { subject: 'Design', value: 80 },
-  { subject: 'DevOps', value: 88 },
-  { subject: 'Databases', value: 82 },
-  { subject: 'TypeScript', value: 85 },
+const CORE_SKILLS: SkillItem[] = [
+  { name: 'React.js', level: 92, icon: 'https://cdn.simpleicons.org/react/61DAFB' },
+  { name: 'Next.js 14', level: 90, icon: 'https://cdn.simpleicons.org/nextdotjs/FFFFFF' },
+  { name: 'TypeScript', level: 90, icon: 'https://cdn.simpleicons.org/typescript/3178C6' },
+  { name: 'Node.js', level: 90, icon: 'https://cdn.simpleicons.org/nodedotjs/5FA04E' },
+  { name: 'PostgreSQL', level: 88, icon: 'https://cdn.simpleicons.org/postgresql/4169E1' },
+  { name: 'Tailwind CSS', level: 95, icon: 'https://cdn.simpleicons.org/tailwindcss/06B6D4' },
+  { name: 'Claude AI API', level: 92, icon: 'https://cdn.simpleicons.org/anthropic/D97757' },
+  { name: 'Prisma & Supabase', level: 88, icon: 'https://cdn.simpleicons.org/supabase/3FCF8E' },
+  { name: 'Git & Docker', level: 86, icon: 'https://cdn.simpleicons.org/git/F05032' },
 ];
 
-const categories = [
-  { icon: Code2, label: 'Frontend', color: 'text-primary' },
-  { icon: Database, label: 'Backend', color: 'text-secondary' },
-  { icon: Palette, label: 'Design', color: 'text-accent' },
-  { icon: Cloud, label: 'DevOps', color: 'text-neon-blue' },
+const SECONDARY_STACK = [
+  'JavaScript (ES6+)',
+  'Express.js',
+  'Redis & BullMQ',
+  'Zustand',
+  'React Query',
+  'JWT & RBAC',
+  'Zod',
+  'Clerk',
+  'Stripe',
+  'Firebase',
+  'GSAP',
+  'Vercel & Railway',
 ];
-
-const CustomTooltip = ({ active, payload }: any) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="glass-card neon-border px-3 py-2 text-xs font-mono text-neutral-200">
-        <p className="font-bold text-primary">{payload[0].payload.subject}</p>
-        <p className="text-secondary">Proficiency: {payload[0].value}%</p>
-      </div>
-    );
-  }
-  return null;
-};
 
 const SkillsSection = () => {
-  const { ref: sectionRef, isVisible } = useScrollAnimation({ threshold: 0.1 });
-  const [viewMode, setViewMode] = useState<'grid' | 'radar'>('grid');
+  const { ref: sectionRef, isVisible } = useScrollAnimation({ threshold: 0.15 });
 
   return (
-    <section id="skills" className="py-24 relative" ref={sectionRef}>
-      <div className="container mx-auto px-4 relative z-10">
-        {/* Section header */}
-        <div className={cn(
-          "text-center mb-16 transition-all duration-700",
-          isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-        )}>
-          <p className="font-mono text-primary mb-4">
-            {'// '}<span className="text-secondary">what I do</span>
+    <section id="skills" ref={sectionRef} className="py-20 lg:py-24">
+      <div className="container mx-auto">
+        {/* Centered Header */}
+        <div className="text-center max-w-2xl mx-auto mb-14">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#818CF8] mb-3">
+            MY SKILLS
           </p>
-          <h2 className="font-display text-3xl md:text-4xl font-bold mb-6">
-            Technical <span className="neon-text-magenta">Skills</span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
+            Technologies I Master
           </h2>
-
-          {/* View Toggler */}
-          <div className="flex justify-center gap-4 font-mono text-xs mb-8">
-            <button
-              onClick={() => setViewMode('grid')}
-              className={`px-4 py-1.5 rounded-full border cursor-pointer transition-all duration-300 ${
-                viewMode === 'grid'
-                  ? 'bg-primary text-primary-foreground border-primary shadow-[0_0_15px_hsl(var(--primary)/0.4)]'
-                  : 'bg-black/40 text-muted-foreground border-primary/20 hover:border-primary/50'
-              }`}
-            >
-              {'{'} list_view {'}'}
-            </button>
-            <button
-              onClick={() => setViewMode('radar')}
-              className={`px-4 py-1.5 rounded-full border cursor-pointer transition-all duration-300 ${
-                viewMode === 'radar'
-                  ? 'bg-secondary text-secondary-foreground border-secondary shadow-[0_0_15px_hsl(var(--secondary)/0.4)]'
-                  : 'bg-black/40 text-muted-foreground border-secondary/20 hover:border-secondary/50'
-              }`}
-            >
-              {'>'} radar_chart()
-            </button>
-          </div>
         </div>
 
-        {/* Category icons */}
-        <div className="flex justify-center gap-8 mb-16">
-          {categories.map(({ icon: Icon, label, color }, index) => (
-            <div 
-              key={label} 
-              className={cn(
-                "text-center group transition-all duration-500",
-                isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-              )}
-              style={{ transitionDelay: isVisible ? `${200 + index * 100}ms` : '0ms' }}
-            >
-              <div className="w-16 h-16 mx-auto mb-3 glass-card neon-border rounded-xl flex items-center justify-center hover-glow transition-all duration-300 group-hover:scale-110">
-                <Icon className={`w-8 h-8 ${color}`} />
+        {/* 3x3 Clean Icon + Progress Bar Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-7 max-w-5xl mx-auto">
+          {CORE_SKILLS.map((skill, idx) => (
+            <div key={skill.name} className="flex items-center gap-4 group">
+              {/* Brand Icon Container */}
+              <div className="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0 group-hover:border-primary/40 transition-colors">
+                <img
+                  src={skill.icon}
+                  alt={skill.name}
+                  width={22}
+                  height={22}
+                  loading="lazy"
+                  className="w-5 h-5 object-contain"
+                />
               </div>
-              <span className="text-xs font-mono text-muted-foreground">{label}</span>
+
+              {/* Name + Percentage + Bar */}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-semibold text-slate-100 truncate">
+                    {skill.name}
+                  </span>
+                  <span className="text-xs font-mono text-slate-400">
+                    {skill.level}%
+                  </span>
+                </div>
+
+                <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#6366F1] to-[#A78BFA] transition-all duration-1000 ease-out"
+                    style={{
+                      width: isVisible ? `${skill.level}%` : '0%',
+                      transitionDelay: `${idx * 65}ms`,
+                    }}
+                  />
+                </div>
+              </div>
             </div>
           ))}
         </div>
 
-        {/* Skills content */}
-        {viewMode === 'grid' ? (
-          <div className="grid md:grid-cols-2 gap-12 max-w-4xl mx-auto animate-in fade-in duration-300">
-            {/* Frontend */}
-            <div 
-              className={cn(
-                "glass-card neon-border p-8 rounded-xl transition-all duration-700",
-                isVisible ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-12"
-              )}
-              style={{ transitionDelay: isVisible ? '400ms' : '0ms' }}
+        {/* Secondary Ecosystem Strip */}
+        <div className="mt-14 pt-8 border-t border-white/[0.06] max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-2">
+          <span className="text-xs text-slate-500 mr-2">Also experienced with:</span>
+          {SECONDARY_STACK.map((item) => (
+            <span
+              key={item}
+              className="px-2.5 py-1 rounded-md text-xs text-slate-300 bg-white/[0.03] border border-white/[0.07]"
             >
-              <h3 className="font-display text-xl font-semibold text-primary mb-6 flex items-center gap-2">
-                <Code2 className="w-5 h-5" />
-                Frontend Development
-              </h3>
-              <div className="space-y-6">
-                {skills.frontend.map((skill, index) => (
-                  <SkillBar 
-                    key={skill.name} 
-                    {...skill} 
-                    color="cyan"
-                    index={index}
-                    isVisible={isVisible}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Backend */}
-            <div 
-              className={cn(
-                "glass-card neon-border-magenta p-8 rounded-xl transition-all duration-700",
-                isVisible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-12"
-              )}
-              style={{ transitionDelay: isVisible ? '500ms' : '0ms' }}
-            >
-              <h3 className="font-display text-xl font-semibold text-secondary mb-6 flex items-center gap-2">
-                <Database className="w-5 h-5" />
-                Backend Development
-              </h3>
-              <div className="space-y-6">
-                {skills.backend.map((skill, index) => (
-                  <SkillBar 
-                    key={skill.name} 
-                    {...skill} 
-                    color="magenta"
-                    index={index + skills.frontend.length}
-                    isVisible={isVisible}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Design */}
-            <div 
-              className={cn(
-                "glass-card neon-border p-8 rounded-xl transition-all duration-700",
-                isVisible ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-12"
-              )}
-              style={{ transitionDelay: isVisible ? '600ms' : '0ms' }}
-            >
-              <h3 className="font-display text-xl font-semibold text-accent mb-6 flex items-center gap-2">
-                <Palette className="w-5 h-5" />
-                UI/UX & Creative Design
-              </h3>
-              <div className="space-y-6">
-                {skills.design.map((skill, index) => (
-                  <SkillBar 
-                    key={skill.name} 
-                    {...skill} 
-                    color="purple"
-                    index={index + skills.frontend.length + skills.backend.length}
-                    isVisible={isVisible}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* DevOps */}
-            <div 
-              className={cn(
-                "glass-card neon-border-magenta p-8 rounded-xl transition-all duration-700",
-                isVisible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-12"
-              )}
-              style={{ transitionDelay: isVisible ? '700ms' : '0ms' }}
-            >
-              <h3 className="font-display text-xl font-semibold text-neon-blue mb-6 flex items-center gap-2">
-                <Cloud className="w-5 h-5" />
-                DevOps & Management
-              </h3>
-              <div className="space-y-6">
-                {skills.devops.map((skill, index) => (
-                  <SkillBar 
-                    key={skill.name} 
-                    {...skill} 
-                    color="cyan"
-                    index={index + skills.frontend.length + skills.backend.length + skills.design.length}
-                    isVisible={isVisible}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="max-w-xl mx-auto glass-card neon-border p-6 sm:p-8 flex flex-col items-center justify-center animate-in fade-in duration-300">
-            <h3 className="font-display text-xl font-semibold text-secondary mb-6 text-center flex items-center gap-2">
-              <Database className="w-5 h-5 text-primary" />
-              Skill Mapping Matrix
-            </h3>
-            <div className="w-full h-[320px] sm:h-[400px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
-                  <PolarGrid stroke="rgba(6, 182, 212, 0.15)" />
-                  <PolarAngleAxis 
-                    dataKey="subject" 
-                    tick={{ fill: '#e5e5e5', fontSize: 11, fontFamily: 'monospace' }} 
-                  />
-                  <PolarRadiusAxis 
-                    angle={30} 
-                    domain={[0, 100]} 
-                    tick={{ fill: '#a3a3a3', fontSize: 10 }}
-                    stroke="rgba(255, 255, 255, 0.05)"
-                  />
-                  <Radar
-                    name="Skills"
-                    dataKey="value"
-                    stroke="hsl(var(--primary))"
-                    fill="hsl(var(--primary))"
-                    fillOpacity={0.25}
-                  />
-                  <Tooltip content={<CustomTooltip />} />
-                </RadarChart>
-              </ResponsiveContainer>
-            </div>
-            <p className="text-[10px] font-mono text-muted-foreground text-center mt-4">
-              * Hover over vertices to view exact proficiency values.
-            </p>
-          </div>
-        )}
+              {item}
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   );

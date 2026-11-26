@@ -1,96 +1,87 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 const messages = [
-  "Initiating drive sequence... itzbobo.dev is online!",
-  "Accessing bio... Agboola Enoch (Bobo) is at the wheel.",
-  "Scanning code... Sociobud is running smoothly.",
-  "Performance load check: technical engines at maximum output.",
-  "Destination reached! Drop a message, let's build something."
+  "itzbobo.dev is online.",
+  "Agboola Enoch — BSc CS '26.",
+  "RepoPilot, RUNSA & SocioBud running.",
+  "Next.js · PostgreSQL · Claude API.",
+  "Arrived. Grab the CV or say hi."
 ];
 
 const playBubbleSound = () => {
-  const isSound = localStorage.getItem('sound-preset') === 'enabled';
-  if (!isSound) return;
+  if (localStorage.getItem('sound-preset') !== 'enabled') return;
   try {
     const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    
     osc.type = 'sine';
-    // Gentle double-tone notification pop sound
     osc.frequency.setValueAtTime(600, ctx.currentTime);
     osc.frequency.setValueAtTime(900, ctx.currentTime + 0.07);
-    
-    gain.gain.setValueAtTime(0.015, ctx.currentTime);
+    gain.gain.setValueAtTime(0.012, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
-    
     osc.connect(gain);
     gain.connect(ctx.destination);
-    
     osc.start();
     osc.stop(ctx.currentTime + 0.2);
   } catch (e) {}
 };
 
+export const CAR_STORAGE_KEY = 'scroll-car';
+export const CAR_TOGGLE_EVENT = 'scroll-car-toggle';
+
 const ScrollTruck = () => {
+  const [enabled, setEnabled] = useState(() => localStorage.getItem(CAR_STORAGE_KEY) !== 'hidden');
   const [scrollPercent, setScrollPercent] = useState(0);
   const [isScrolling, setIsScrolling] = useState(false);
+  const [scrollDir, setScrollDir] = useState<'down' | 'up'>('down');
   const [activeMsgIdx, setActiveMsgIdx] = useState(-1);
-  const [currentMessage, setCurrentMessage] = useState('');
   const [showBubble, setShowBubble] = useState(false);
-  
+
+  const lastScrollTopRef = useRef(0);
   const scrollTimeoutRef = useRef<number | null>(null);
   const bubbleTimeoutRef = useRef<number | null>(null);
 
+  // Listen for the toggle in the customizer panel
   useEffect(() => {
+    const onToggle = () => setEnabled(localStorage.getItem(CAR_STORAGE_KEY) !== 'hidden');
+    window.addEventListener(CAR_TOGGLE_EVENT, onToggle);
+    return () => window.removeEventListener(CAR_TOGGLE_EVENT, onToggle);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+
     const handleScroll = () => {
       const scrollTop = window.scrollY || document.documentElement.scrollTop;
       const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const pct = docHeight > 0 ? scrollTop / docHeight : 0;
-      
+      const pct = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+
+      if (Math.abs(scrollTop - lastScrollTopRef.current) > 2) {
+        setScrollDir(scrollTop >= lastScrollTopRef.current ? 'down' : 'up');
+        lastScrollTopRef.current = scrollTop;
+      }
+
       setScrollPercent(pct);
       setIsScrolling(true);
 
-      // Stop wheel spin after scroll stops
-      if (scrollTimeoutRef.current) {
-        window.clearTimeout(scrollTimeoutRef.current);
-      }
-      scrollTimeoutRef.current = window.setTimeout(() => {
-        setIsScrolling(false);
-      }, 150) as unknown as number;
+      if (scrollTimeoutRef.current) window.clearTimeout(scrollTimeoutRef.current);
+      scrollTimeoutRef.current = window.setTimeout(() => setIsScrolling(false), 200);
 
-      // Section trigger mapping
-      let idx = 0;
-      if (pct < 0.15) {
-        idx = 0;
-      } else if (pct >= 0.15 && pct < 0.45) {
-        idx = 1;
-      } else if (pct >= 0.45 && pct < 0.70) {
-        idx = 2;
-      } else if (pct >= 0.70 && pct < 0.88) {
-        idx = 3;
-      } else {
-        idx = 4;
-      }
+      const idx = pct < 0.15 ? 0 : pct < 0.42 ? 1 : pct < 0.68 ? 2 : pct < 0.9 ? 3 : 4;
 
-      // Check if entering a new section
       if (idx !== activeMsgIdx) {
         setActiveMsgIdx(idx);
-        setCurrentMessage(messages[idx]);
-        setShowBubble(true);
-        playBubbleSound();
-
-        // Auto fade out dialog bubble after 3.5s
-        if (bubbleTimeoutRef.current) {
-          window.clearTimeout(bubbleTimeoutRef.current);
+        // Skip the bubble on first load — only talk once the visitor starts moving
+        if (activeMsgIdx !== -1) {
+          setShowBubble(true);
+          playBubbleSound();
+          if (bubbleTimeoutRef.current) window.clearTimeout(bubbleTimeoutRef.current);
+          bubbleTimeoutRef.current = window.setTimeout(() => setShowBubble(false), 2400);
         }
-        bubbleTimeoutRef.current = window.setTimeout(() => {
-          setShowBubble(false);
-        }, 3500) as unknown as number;
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
 
     return () => {
@@ -98,225 +89,97 @@ const ScrollTruck = () => {
       if (scrollTimeoutRef.current) window.clearTimeout(scrollTimeoutRef.current);
       if (bubbleTimeoutRef.current) window.clearTimeout(bubbleTimeoutRef.current);
     };
-  }, [activeMsgIdx]);
+  }, [activeMsgIdx, enabled]);
+
+  if (!enabled) return null;
+
+  const spinClass = isScrolling ? (scrollDir === 'down' ? 'car-wheel-spin' : 'car-wheel-spin-rev') : '';
 
   return (
-    <div 
-      className="fixed right-6 xl:right-12 z-40 hidden lg:flex flex-col items-center select-none pointer-events-none transition-all duration-75 ease-out"
-      style={{
-        top: `calc(10vh + ${scrollPercent * 70}vh)`,
-        transform: 'translateY(-50%)'
-      }}
-    >
-      {/* Speech Bubble Dialog (Placed to the left of the vertical truck path) */}
-      <div 
-        className={`absolute right-36 w-44 bg-black/90 border border-primary/40 rounded-xl px-3 py-2 shadow-[0_0_20px_hsl(var(--primary)/0.15)] flex flex-col items-center justify-center transition-all duration-300 relative ${
-          showBubble ? 'opacity-100 scale-100 translate-x-0' : 'opacity-0 scale-95 translate-x-4 pointer-events-none'
-        }`}
-      >
-        <p className="font-mono text-[10px] text-neutral-200 leading-tight text-center">
-          {currentMessage}
-        </p>
-        {/* Pointer arrow pointing right to the truck */}
-        <div className="absolute right-[-5px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-black border-r border-t border-primary/40 rotate-45" />
+    <>
+      {/* Hairline progress track */}
+      <div className="fixed right-6 xl:right-8 top-[16vh] bottom-[16vh] w-px bg-primary/10 z-30 hidden lg:block pointer-events-none">
+        <div
+          className="w-full bg-primary/50 transition-[height] duration-150"
+          style={{ height: `${scrollPercent * 100}%` }}
+        />
       </div>
 
-      {/* 3D solid CSS Cybertruck model container */}
-      <div className="w-[120px] h-[70px] flex items-center justify-center relative perspective-[800px]">
-        <div 
-          className="w-[100px] h-[30px] relative transition-transform duration-100"
-          style={{
-            transformStyle: 'preserve-3d',
-            transform: `rotateX(18deg) rotateY(${-40 + Math.sin(scrollPercent * Math.PI) * 12}deg) rotateZ(0deg)`
-          }}
+      {/* Car + bubble */}
+      <div
+        className="fixed right-2 xl:right-4 z-40 hidden lg:flex items-center select-none pointer-events-none"
+        style={{
+          top: `calc(16vh + ${scrollPercent * 68}vh)`,
+          transform: 'translateY(-50%)',
+        }}
+      >
+        {/* Compact bubble */}
+        <div
+          className={`mr-2 max-w-[150px] bg-background/90 backdrop-blur border border-primary/25 rounded-md px-2 py-1 transition-all duration-300 ${
+            showBubble ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-2'
+          }`}
         >
-          {/* Chassis Panels */}
-          
-          {/* Left Side (Outermost towards viewer) */}
-          <div 
-            className="absolute inset-0 bg-gradient-to-b from-neutral-500 to-neutral-750 border border-neutral-400/20"
-            style={{
-              transform: 'translateZ(16px)',
-              clipPath: 'polygon(0% 70%, 10% 50%, 55% 15%, 85% 23%, 100% 28%, 100% 70%, 82% 70%, 80% 50%, 72% 70%, 34% 70%, 32% 50%, 24% 70%)'
-            }}
-          />
-          
-          {/* Right Side (Innermost) */}
-          <div 
-            className="absolute inset-0 bg-gradient-to-b from-neutral-650 to-neutral-850 border border-neutral-550/20"
-            style={{
-              transform: 'translateZ(-16px) rotateY(180deg)',
-              clipPath: 'polygon(0% 70%, 10% 50%, 55% 15%, 85% 23%, 100% 28%, 100% 70%, 82% 70%, 80% 50%, 72% 70%, 34% 70%, 32% 50%, 24% 70%)'
-            }}
-          />
+          <p className="font-mono text-[9px] text-muted-foreground leading-snug">
+            {activeMsgIdx >= 0 ? messages[activeMsgIdx] : ''}
+          </p>
+        </div>
 
-          {/* Hood */}
-          <div 
-            className="absolute bg-neutral-550 border border-neutral-450/20"
-            style={{
-              width: '20px',
-              height: '32px',
-              left: '83px',
-              top: '6.5px',
-              transform: 'rotateX(90deg) rotateY(-18deg) translateZ(10px)',
-              transformOrigin: 'left center'
-            }}
-          />
+        {/* Small, quiet car — dims when idle */}
+        <div
+          className={`w-[56px] h-[28px] transition-all duration-300 ${
+            isScrolling ? 'opacity-90' : 'opacity-40'
+          }`}
+          style={{ transform: isScrolling ? `rotate(${scrollDir === 'down' ? -1.5 : 1.5}deg)` : 'none' }}
+        >
+          <svg viewBox="0 0 160 80" className="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="carBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#94a3b8" />
+                <stop offset="100%" stopColor="#334155" />
+              </linearGradient>
+            </defs>
 
-          {/* Windshield */}
-          <div 
-            className="absolute bg-neutral-900 border border-neutral-750/30 opacity-95"
-            style={{
-              width: '38px',
-              height: '32px',
-              left: '52px',
-              top: '3px',
-              transform: 'rotateX(90deg) rotateY(-12deg) translateZ(14px)',
-              transformOrigin: 'left center'
-            }}
-          />
+            {/* Body */}
+            <polygon points="14,36 76,14 146,34 148,50 12,50" fill="url(#carBody)" />
+            {/* Roof accent */}
+            <polyline
+              points="14,36 76,14 146,34"
+              stroke="hsl(var(--primary))"
+              strokeWidth="2"
+              strokeLinecap="round"
+              opacity="0.7"
+            />
+            {/* Window */}
+            <polygon points="48,27 76,17 116,30 112,36 46,36" fill="#0b1120" opacity="0.85" />
+            {/* Skirt */}
+            <polygon
+              points="10,50 22,50 27,40 49,40 54,50 102,50 107,40 129,40 134,50 150,50 147,55 12,55"
+              fill="#1e293b"
+            />
+            {/* Lights */}
+            <rect x="11" y="37" width="3" height="8" rx="1" fill="#ef4444" opacity="0.8" />
+            <rect x="145" y="35" width="3.5" height="5" rx="1" fill="hsl(var(--primary))" />
 
-          {/* Roof/Bed Slope */}
-          <div 
-            className="absolute bg-neutral-650 border border-neutral-550/20"
-            style={{
-              width: '46px',
-              height: '32px',
-              left: '8px',
-              top: '12px',
-              transform: 'rotateX(90deg) rotateY(16deg) translateZ(14px)',
-              transformOrigin: 'left center'
-            }}
-          />
-
-          {/* Front Bumper Nose */}
-          <div 
-            className="absolute bg-neutral-750 border border-neutral-650/30"
-            style={{
-              width: '32px',
-              height: '7px',
-              left: '84px',
-              top: '21px',
-              transform: 'rotateY(90deg) translateZ(16px)'
-            }}
-          />
-
-          {/* Front LED Lightbar Headlight strip (Glowing White/Cyan) */}
-          <div 
-            className="absolute bg-white shadow-[0_0_8px_#fff]"
-            style={{
-              width: '32px',
-              height: '2px',
-              left: '84px',
-              top: '20px',
-              transform: 'rotateY(90deg) translateZ(16.2px)'
-            }}
-          />
-
-          {/* Tailgate Back */}
-          <div 
-            className="absolute bg-neutral-850 border border-neutral-800"
-            style={{
-              width: '32px',
-              height: '7px',
-              left: '-16px',
-              top: '21px',
-              transform: 'rotateY(90deg) translateZ(0px)'
-            }}
-          />
-
-          {/* Tail Light Red Strip (Glowing Red) */}
-          <div 
-            className="absolute bg-red-600 shadow-[0_0_6px_rgba(239,68,68,0.8)]"
-            style={{
-              width: '32px',
-              height: '2px',
-              left: '-16px',
-              top: '20px',
-              transform: 'rotateY(90deg) translateZ(0.2px)'
-            }}
-          />
-
-          {/* Wheels (4 identical styled circles, spinning while scrolling) */}
-          
-          {/* Front Left Wheel */}
-          <div 
-            className={`absolute w-7 h-7 rounded-full bg-neutral-900 border-2 border-neutral-700 flex items-center justify-center ${isScrolling ? 'spin-wheel' : ''}`}
-            style={{
-              left: '69px',
-              top: '11px',
-              transform: 'translateZ(17px)',
-              transformStyle: 'preserve-3d'
-            }}
-          >
-            <div className="w-1.5 h-6 bg-neutral-750 rounded-full" />
-            <div className="w-6 h-1.5 bg-neutral-755 rounded-full absolute" />
-            <div className="w-2.5 h-2.5 rounded-full bg-neutral-600 border border-neutral-450 absolute" />
-          </div>
-
-          {/* Rear Left Wheel */}
-          <div 
-            className={`absolute w-7 h-7 rounded-full bg-neutral-900 border-2 border-neutral-700 flex items-center justify-center ${isScrolling ? 'spin-wheel' : ''}`}
-            style={{
-              left: '14px',
-              top: '11px',
-              transform: 'translateZ(17px)',
-              transformStyle: 'preserve-3d'
-            }}
-          >
-            <div className="w-1.5 h-6 bg-neutral-750 rounded-full" />
-            <div className="w-6 h-1.5 bg-neutral-755 rounded-full absolute" />
-            <div className="w-2.5 h-2.5 rounded-full bg-neutral-600 border border-neutral-450 absolute" />
-          </div>
-
-          {/* Front Right Wheel */}
-          <div 
-            className={`absolute w-7 h-7 rounded-full bg-neutral-900 border-2 border-neutral-700 flex items-center justify-center ${isScrolling ? 'spin-wheel' : ''}`}
-            style={{
-              left: '69px',
-              top: '11px',
-              transform: 'translateZ(-17px) rotateY(180deg)',
-              transformStyle: 'preserve-3d'
-            }}
-          >
-            <div className="w-1.5 h-6 bg-neutral-750 rounded-full" />
-            <div className="w-6 h-1.5 bg-neutral-755 rounded-full absolute" />
-            <div className="w-2.5 h-2.5 rounded-full bg-neutral-600 border border-neutral-450 absolute" />
-          </div>
-
-          {/* Rear Right Wheel */}
-          <div 
-            className={`absolute w-7 h-7 rounded-full bg-neutral-900 border-2 border-neutral-700 flex items-center justify-center ${isScrolling ? 'spin-wheel' : ''}`}
-            style={{
-              left: '14px',
-              top: '11px',
-              transform: 'translateZ(-17px) rotateY(180deg)',
-              transformStyle: 'preserve-3d'
-            }}
-          >
-            <div className="w-1.5 h-6 bg-neutral-750 rounded-full" />
-            <div className="w-6 h-1.5 bg-neutral-755 rounded-full absolute" />
-            <div className="w-2.5 h-2.5 rounded-full bg-neutral-600 border border-neutral-450 absolute" />
-          </div>
-
+            {/* Wheels */}
+            {[38, 118].map((cx) => (
+              <g key={cx} transform={`translate(${cx}, 52)`}>
+                <g className={spinClass}>
+                  <circle r="12" fill="#0b1120" stroke="#334155" strokeWidth="2" />
+                  <circle r="6.5" fill="none" stroke="hsl(var(--primary))" strokeWidth="1.5" strokeDasharray="5 3" opacity="0.8" />
+                  <circle r="2.5" fill="#64748b" />
+                </g>
+              </g>
+            ))}
+          </svg>
         </div>
       </div>
 
-      {/* Styled animation declarations for wheel spinning */}
       <style>{`
-        @keyframes spin {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
-        }
-        .spin-wheel {
-          animation: spin 0.5s linear infinite;
-        }
-        /* Custom transform origins to prevent wheel eccentric wobble */
-        .spin-wheel {
-          transform-origin: 50% 50%;
-        }
+        @keyframes carWheelSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .car-wheel-spin { animation: carWheelSpin 0.5s linear infinite; }
+        .car-wheel-spin-rev { animation: carWheelSpin 0.5s linear infinite reverse; }
       `}</style>
-    </div>
+    </>
   );
 };
 

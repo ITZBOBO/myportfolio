@@ -17,7 +17,6 @@ const ProfileCard3D = () => {
         const response = await fetch('https://api.github.com/search/commits?q=author:ITZBOBO');
         if (response.ok) {
           const data = await response.json();
-          // Display the exact count, fallback to 1k+ if it fails.
           setCommitCount(data.total_count.toString());
         }
       } catch (error) {
@@ -27,9 +26,7 @@ const ProfileCard3D = () => {
     fetchCommits();
   }, []);
 
-  
   const profileImageUrl = "/profile.png";
-
   const profilePreviewImageUrl = "/profile_preview.png";
 
   const handleZoomIn = () => setZoomLevel(prev => Math.min(prev + 0.25, 3));
@@ -38,7 +35,6 @@ const ProfileCard3D = () => {
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
-    // Disable 3D tilt on mobile for better UX
     if (window.innerWidth < 768) return;
     
     const rect = cardRef.current.getBoundingClientRect();
@@ -46,7 +42,7 @@ const ProfileCard3D = () => {
     const y = e.clientY - rect.top;
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
-    const rotateX = (y - centerY) / 20; // Softened the rotation (was /10)
+    const rotateX = (y - centerY) / 20;
     const rotateY = (centerX - x) / 20;
     setRotation({ x: rotateX, y: rotateY });
   };
@@ -102,25 +98,19 @@ const ProfileCard3D = () => {
             </span>
           </div>
 
-          {/* ✅ Portrait Frame Container (replaces hex shape in modal) */}
           <div className="relative p-8 flex items-center justify-center min-h-[500px] overflow-auto">
-            {/* Decorative glow rings */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className="w-80 h-80 rounded-full border-2 border-primary/15 animate-pulse" />
               <div className="absolute w-96 h-96 rounded-full border border-secondary/10" />
             </div>
 
-            {/* Portrait image frame */}
             <div
               className="relative transition-transform duration-300 ease-out"
               style={{ transform: `scale(${zoomLevel})` }}
             >
-              {/* Soft glow behind portrait */}
               <div className="absolute -inset-6 rounded-3xl bg-gradient-to-r from-primary via-secondary to-accent opacity-35 blur-2xl" />
 
-              {/* Border wrapper */}
               <div className="relative p-[2px] rounded-3xl bg-gradient-to-r from-primary via-secondary to-primary">
-                {/* Inner background */}
                 <div className="bg-background/80 p-2 rounded-3xl">
                   <img
                     src={profilePreviewImageUrl}
@@ -130,7 +120,6 @@ const ProfileCard3D = () => {
                 </div>
               </div>
 
-              {/* Corner accents */}
               <div className="absolute -top-2 -left-2 w-5 h-5 border-l-2 border-t-2 border-primary/60 rounded-sm" />
               <div className="absolute -top-2 -right-2 w-5 h-5 border-r-2 border-t-2 border-primary/60 rounded-sm" />
               <div className="absolute -bottom-2 -left-2 w-5 h-5 border-l-2 border-b-2 border-secondary/60 rounded-sm" />
@@ -168,27 +157,27 @@ const ProfileCard3D = () => {
                   onClick={() => setIsPreviewOpen(true)}
                   className="relative w-full h-full rounded-full overflow-hidden cursor-pointer hover:scale-105 transition-transform duration-300 focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  {/* ✅ Shows the FIRST image on the card */}
                   <img src={profileImageUrl} alt="Profile" className="w-full h-full object-cover" />
                 </button>
               </div>
             </div>
 
             {/* Name & Title */}
-            <h2 className="font-display text-2xl font-bold text-center neon-text mb-2">AGBOOLA ENOCH</h2>
-            <p className="text-center text-secondary font-medium mb-4">Frontend Developer</p>
+            <h2 className="font-display text-2xl font-bold text-center neon-text mb-1">AGBOOLA ENOCH</h2>
+            <p className="text-center text-secondary font-medium text-sm mb-1">Full-Stack &amp; AI Developer</p>
+            <p className="text-center text-muted-foreground text-xs mb-4">BSc Computer Science (2026)</p>
 
             {/* Location */}
             <div className="flex items-center justify-center gap-2 text-muted-foreground mb-6">
               <MapPin className="w-4 h-4 text-primary" />
-              <span className="text-sm">LAGOS, NIGERIA</span>
+              <span className="text-xs">NIGERIA (WAT, UTC+1)</span>
             </div>
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-4 mb-6">
               {[
                 { label: 'Projects', value: '15+' },
-                { label: 'Years Exp', value: '2+' },
+                { label: 'Certs', value: '4+' },
                 { label: 'Commits', value: commitCount },
               ].map((stat) => (
                 <div key={stat.label} className="text-center">
@@ -204,15 +193,16 @@ const ProfileCard3D = () => {
                 { icon: Github, href: 'https://github.com/ITZBOBO', label: 'GitHub' },
                 {
                   icon: Linkedin,
-                  href: 'https://www.linkedin.com/in/enoch-agboola-239aa1293/?lipi=urn%3Ali%3Apage%3Ad_flagship3_feed%3BaW6C7Ms6TrO6Hlwr93rxXA%3D%3D',
+                  href: 'https://www.linkedin.com/in/enoch-agboola-239aa1293',
                   label: 'LinkedIn',
                 },
-                
                 { icon: Mail, href: 'mailto:enochbobo28@gmail.com', label: 'Email' },
               ].map(({ icon: Icon, href, label }) => (
                 <a
                   key={label}
                   href={href}
+                  target={href.startsWith('http') ? '_blank' : undefined}
+                  rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
                   className="p-3 rounded-lg neon-border hover-glow transition-all duration-300 hover:scale-110 group"
                   aria-label={label}
                 >
