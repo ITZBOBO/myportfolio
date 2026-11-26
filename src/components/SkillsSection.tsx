@@ -49,29 +49,29 @@ const SkillsSection = () => {
           </h2>
         </div>
 
-        {/* 3x3 Clean Icon + Progress Bar Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-7 max-w-5xl mx-auto">
+        {/* Clean Multi-Column Icon + Progress Bar Grid (2-col Mobile, 3-col Desktop) */}
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 sm:gap-x-8 lg:gap-x-10 gap-y-5 sm:gap-y-7 max-w-5xl mx-auto">
           {CORE_SKILLS.map((skill, idx) => (
-            <div key={skill.name} className="flex items-center gap-4 group">
+            <div key={skill.name} className="flex items-center gap-2.5 sm:gap-4 group">
               {/* Brand Icon Container */}
-              <div className="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0 group-hover:border-primary/40 transition-colors">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0 group-hover:border-primary/40 transition-colors">
                 <img
                   src={skill.icon}
                   alt={skill.name}
                   width={22}
                   height={22}
                   loading="lazy"
-                  className="w-5 h-5 object-contain"
+                  className="w-4 h-4 sm:w-5 sm:h-5 object-contain"
                 />
               </div>
 
               {/* Name + Percentage + Bar */}
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-semibold text-slate-100 truncate">
+                <div className="flex items-center justify-between gap-1 mb-1.5 sm:mb-2">
+                  <span className="text-xs sm:text-sm font-semibold text-slate-100 truncate">
                     {skill.name}
                   </span>
-                  <span className="text-xs font-mono text-slate-400">
+                  <span className="text-[11px] sm:text-xs font-mono text-slate-400 shrink-0">
                     {skill.level}%
                   </span>
                 </div>

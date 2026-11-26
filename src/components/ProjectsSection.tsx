@@ -12,11 +12,17 @@ import {
   Pause,
   Play,
   LayoutGrid,
+  Monitor,
 } from 'lucide-react';
 import { trackVisitorAction } from '@/lib/visitorTracker';
+import {
+  PROJECT_ARCHITECTURES,
+  ProjectArchitectureDiagram,
+} from './ProjectArchitectureDiagram';
 
 interface ProjectItem {
   number: string;
+  slug: string;
   title: string;
   subtitle: string;
   description: string;
@@ -32,6 +38,7 @@ interface ProjectItem {
 const PROJECTS: ProjectItem[] = [
   {
     number: '01',
+    slug: 'repopilot',
     title: 'RepoPilot',
     subtitle: 'AI-Powered GitHub Assistant SaaS',
     description:
@@ -51,6 +58,7 @@ const PROJECTS: ProjectItem[] = [
   },
   {
     number: '02',
+    slug: 'runsa-voting',
     title: 'RUNSA Voting System',
     subtitle: "Adopted by Redeemer's University (2026)",
     description:
@@ -71,6 +79,7 @@ const PROJECTS: ProjectItem[] = [
   },
   {
     number: '03',
+    slug: 'sociobud',
     title: 'SocioBud',
     subtitle: 'AI Social Media Management SaaS',
     description:
@@ -90,6 +99,7 @@ const PROJECTS: ProjectItem[] = [
   },
   {
     number: '04',
+    slug: 'bobo-ai',
     title: 'BOBO AI',
     subtitle: 'AI Research, Coding & Productivity Assistant',
     description:
@@ -109,6 +119,7 @@ const PROJECTS: ProjectItem[] = [
   },
   {
     number: '05',
+    slug: 'techstream',
     title: 'TechStream Store',
     subtitle: 'React & Firebase E-Commerce App',
     description:
@@ -128,6 +139,7 @@ const PROJECTS: ProjectItem[] = [
   },
   {
     number: '06',
+    slug: 'heritage-cinema',
     title: 'Heritage Cinema',
     subtitle: 'Interactive Cinema Pitch Concept',
     description:
@@ -147,6 +159,7 @@ const PROJECTS: ProjectItem[] = [
   },
   {
     number: '07',
+    slug: 'frzn',
     title: 'FRZN Outerwear',
     subtitle: 'Concept E-Commerce Landing Page',
     description:
@@ -166,6 +179,7 @@ const PROJECTS: ProjectItem[] = [
   },
   {
     number: '08',
+    slug: 'igloo',
     title: '$IGLOO Web3',
     subtitle: 'Interactive Token Landing Page',
     description:
@@ -189,6 +203,38 @@ const CATEGORIES = ['All', 'Full-Stack', 'AI SaaS', 'Web App', 'Concept'] as con
 
 const hasValidLiveUrl = (url?: string) => Boolean(url && url.startsWith('http'));
 
+const PROJECT_EXTS = ['png', 'jpg', 'webp'];
+
+/** Automatically uses custom screenshots from /public/projects/<slug>.(png|jpg|webp) if present */
+const ProjectThumbnail = ({
+  slug,
+  fallback,
+  alt,
+  className,
+}: {
+  slug: string;
+  fallback: string;
+  alt: string;
+  className?: string;
+}) => {
+  const [idx, setIdx] = useState(0);
+  const usingFallback = idx >= PROJECT_EXTS.length;
+  const src = usingFallback ? fallback : `/projects/${slug}.${PROJECT_EXTS[idx]}`;
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      draggable={false}
+      onError={() => {
+        if (!usingFallback) setIdx((i) => i + 1);
+      }}
+      className={className}
+    />
+  );
+};
+
 const ProjectModal = ({
   project,
   onClose,
@@ -196,6 +242,16 @@ const ProjectModal = ({
   project: ProjectItem | null;
   onClose: () => void;
 }) => {
+  const hasArch = Boolean(project && PROJECT_ARCHITECTURES[project.title]);
+  const validLive = hasValidLiveUrl(project?.liveUrl);
+  const [modalTab, setModalTab] = useState<'preview' | 'architecture'>('preview');
+
+  useEffect(() => {
+    if (!project) return;
+    // Default to Architecture diagram when a flagship SaaS/AI project has no anonymous live iframe
+    setModalTab(!hasValidLiveUrl(project.liveUrl) && PROJECT_ARCHITECTURES[project.title] ? 'architecture' : 'preview');
+  }, [project]);
+
   useEffect(() => {
     if (!project) return;
     const onKey = (e: KeyboardEvent) => {
@@ -212,8 +268,6 @@ const ProjectModal = ({
 
   if (!project) return null;
 
-  const validLive = hasValidLiveUrl(project.liveUrl);
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
@@ -227,7 +281,7 @@ const ProjectModal = ({
       />
 
       <div className="relative z-10 w-full max-w-5xl max-h-[88vh] rounded-2xl bg-[#0D1224] border border-white/[0.12] shadow-[0_24px_80px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-[#0A0E1C]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-white/[0.08] bg-[#0A0E1C]">
           <div>
             <div className="flex items-center gap-2.5">
               <span className="font-mono text-xs text-[#818CF8]">{project.number}</span>
@@ -241,19 +295,50 @@ const ProjectModal = ({
             <p className="text-xs text-slate-400 mt-0.5">{project.subtitle}</p>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close project details"
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2.5">
+            {hasArch && (
+              <div className="inline-flex items-center rounded-lg bg-white/[0.04] border border-white/[0.08] p-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setModalTab('preview')}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${modalTab === 'preview'
+                    ? 'bg-primary text-white'
+                    : 'text-slate-400 hover:text-white'
+                    }`}
+                >
+                  <Monitor className="w-3.5 h-3.5" />
+                  {validLive ? 'Live Preview' : 'Visual'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalTab('architecture')}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${modalTab === 'architecture'
+                    ? 'bg-primary text-white'
+                    : 'text-slate-400 hover:text-white'
+                    }`}
+                >
+                  <Cpu className="w-3.5 h-3.5" />
+                  Architecture
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close project details"
+              className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         <div className="grid lg:grid-cols-12 flex-1 overflow-y-auto">
           <div className="lg:col-span-7 bg-[#070913] p-5 sm:p-6 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-white/[0.08]">
-            {validLive ? (
+            {modalTab === 'architecture' && hasArch ? (
+              <ProjectArchitectureDiagram projectTitle={project.title} />
+            ) : validLive ? (
               <div className="w-full h-[320px] sm:h-[420px] rounded-xl overflow-hidden border border-white/[0.1] bg-[#0B0F1F] flex flex-col">
                 <div className="px-3.5 py-2.5 bg-[#10162B] border-b border-white/[0.08] flex items-center justify-between gap-3">
                   <div className="flex gap-1.5 shrink-0">
@@ -283,8 +368,9 @@ const ProjectModal = ({
               </div>
             ) : (
               <div className="relative rounded-xl overflow-hidden border border-white/[0.1] bg-[#0B0F1F]">
-                <img
-                  src={project.image}
+                <ProjectThumbnail
+                  slug={project.slug}
+                  fallback={project.image}
                   alt={project.title}
                   className="w-full h-56 sm:h-72 object-cover opacity-55"
                 />
@@ -382,11 +468,10 @@ const ProjectCard = ({
     className="surface-card-hover group cursor-pointer overflow-hidden flex flex-col h-full"
   >
     <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0A0E1D] border-b border-white/[0.07]">
-      <img
-        src={project.image}
+      <ProjectThumbnail
+        slug={project.slug}
+        fallback={project.image}
         alt={project.title}
-        loading="lazy"
-        draggable={false}
         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-85 group-hover:opacity-100"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0D1224] via-transparent to-[#070913]/40" />
@@ -567,11 +652,10 @@ const ProjectsSection = () => {
                   key={cat}
                   type="button"
                   onClick={() => handleCategoryChange(cat)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 border ${
-                    active
-                      ? 'bg-primary text-white border-primary shadow-[0_6px_18px_-4px_rgba(99,102,241,0.5)]'
-                      : 'bg-white/[0.03] text-slate-400 border-white/[0.08] hover:text-white hover:border-white/[0.2]'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 border ${active
+                    ? 'bg-primary text-white border-primary shadow-[0_6px_18px_-4px_rgba(99,102,241,0.5)]'
+                    : 'bg-white/[0.03] text-slate-400 border-white/[0.08] hover:text-white hover:border-white/[0.2]'
+                    }`}
                 >
                   {cat}
                 </button>
@@ -596,7 +680,7 @@ const ProjectsSection = () => {
           </div>
         ) : (
           <div
-            className="relative overflow-hidden -mx-3 px-3 py-2"
+            className="relative overflow-hidden -mx-3 pl-3 pr-10 sm:pr-14 md:px-3 py-2"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
             onTouchStart={handleTouchStart}
@@ -647,11 +731,10 @@ const ProjectsSection = () => {
                     type="button"
                     onClick={() => setSlideIndex(idx)}
                     aria-label={`Slide ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      idx === safeIndex
-                        ? 'w-6 bg-gradient-to-r from-[#6366F1] to-[#A78BFA]'
-                        : 'w-2 bg-white/[0.18] hover:bg-white/[0.38]'
-                    }`}
+                    className={`h-2 rounded-full transition-all duration-300 ${idx === safeIndex
+                      ? 'w-6 bg-gradient-to-r from-[#6366F1] to-[#A78BFA]'
+                      : 'w-2 bg-white/[0.18] hover:bg-white/[0.38]'
+                      }`}
                   />
                 ))}
               </div>
@@ -670,11 +753,10 @@ const ProjectsSection = () => {
                 onClick={() => setIsAutoPlaying((prev) => !prev)}
                 aria-label={isAutoPlaying ? 'Pause auto-slide' : 'Resume auto-slide'}
                 title={isAutoPlaying ? 'Pause auto-slide' : 'Play auto-slide'}
-                className={`p-2 rounded-lg border transition-colors ${
-                  isAutoPlaying
-                    ? 'bg-primary/15 border-primary/35 text-indigo-300 hover:bg-primary/25'
-                    : 'bg-white/[0.03] border-white/[0.08] text-slate-400 hover:text-white'
-                }`}
+                className={`p-2 rounded-lg border transition-colors ${isAutoPlaying
+                  ? 'bg-primary/15 border-primary/35 text-indigo-300 hover:bg-primary/25'
+                  : 'bg-white/[0.03] border-white/[0.08] text-slate-400 hover:text-white'
+                  }`}
               >
                 {isAutoPlaying ? (
                   <Pause className="w-3.5 h-3.5" />

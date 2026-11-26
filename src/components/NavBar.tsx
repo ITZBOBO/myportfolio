@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, Code2, ArrowUpRight } from 'lucide-react';
+import { Menu, X, Code2, ArrowUpRight, Search } from 'lucide-react';
 
 const navItems = [
   { label: 'Home', href: '#home' },
@@ -11,7 +11,7 @@ const navItems = [
   { label: 'Contact', href: '#contact' },
 ];
 
-const NavBar = () => {
+const NavBar = ({ onOpenCommand }: { onOpenCommand?: () => void }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [scrolled, setScrolled] = useState(false);
@@ -82,23 +82,47 @@ const NavBar = () => {
           </nav>
 
           {/* Right CTA */}
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-2.5">
+            {onOpenCommand && (
+              <button
+                type="button"
+                onClick={onOpenCommand}
+                aria-label="Open command menu (Ctrl+K)"
+                title="Quick search & actions (Ctrl+K)"
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white bg-white/[0.03] border border-white/[0.1] hover:border-primary/40 transition-colors cursor-pointer"
+              >
+                <Search className="w-3.5 h-3.5 text-[#818CF8]" />
+                <span className="font-mono text-[11px] text-slate-300">Ctrl K</span>
+              </button>
+            )}
             <a href="#contact" className="btn-indigo px-4 py-2 text-xs sm:text-sm">
               Hire Me
               <ArrowUpRight className="w-4 h-4" />
             </a>
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            type="button"
-            onClick={() => setIsOpen((prev) => !prev)}
-            className="lg:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors"
-            aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={isOpen}
-          >
-            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          {/* Mobile Actions (Quick Search + Menu Toggle) */}
+          <div className="lg:hidden flex items-center gap-1.5">
+            {onOpenCommand && (
+              <button
+                type="button"
+                onClick={onOpenCommand}
+                aria-label="Open quick search"
+                className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors"
+              >
+                <Search className="w-5 h-5 text-[#818CF8]" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsOpen((prev) => !prev)}
+              className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors"
+              aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isOpen}
+            >
+              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Dropdown */}

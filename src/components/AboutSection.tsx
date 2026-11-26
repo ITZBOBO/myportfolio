@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import {
   Code2,
   GitCommitHorizontal,
@@ -8,8 +8,9 @@ import {
   FileText,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import TerminalView from './TerminalView';
 import { trackVisitorAction } from '@/lib/visitorTracker';
+
+const TerminalView = lazy(() => import('./TerminalView'));
 
 const AboutSection = () => {
   const [commitCount, setCommitCount] = useState<string>('1k+');
@@ -30,6 +31,13 @@ const AboutSection = () => {
       }
     };
     fetchCommits();
+
+    const onOpenTerminal = () => {
+      trackVisitorAction('Opened Terminal');
+      setTerminalOpen(true);
+    };
+    window.addEventListener('open-bobo-terminal', onOpenTerminal);
+    return () => window.removeEventListener('open-bobo-terminal', onOpenTerminal);
   }, []);
 
   const stats = [
@@ -109,31 +117,31 @@ const AboutSection = () => {
             </div>
           </div>
 
-          {/* Right 2x2 Stats Grid with Crisp Hairline Dividers */}
+          {/* Right 2x2 Stats Grid with Crisp Hairline Dividers (True 2x2 on Mobile & Desktop) */}
           <div className="lg:col-span-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 border border-white/[0.08] rounded-2xl bg-[#090D1A]/70 overflow-hidden">
+            <div className="grid grid-cols-2 border border-white/[0.08] rounded-2xl bg-[#090D1A]/70 overflow-hidden">
               {stats.map((stat, idx) => {
                 const Icon = stat.icon;
                 const borderClasses = [
-                  'sm:border-r border-b border-white/[0.08]',
+                  'border-r border-b border-white/[0.08]',
                   'border-b border-white/[0.08]',
-                  'sm:border-r border-b sm:border-b-0 border-white/[0.08]',
+                  'border-r border-white/[0.08]',
                   '',
                 ][idx];
 
                 return (
                   <div
                     key={stat.label}
-                    className={`p-7 sm:p-8 flex items-center gap-4 hover:bg-white/[0.02] transition-colors ${borderClasses}`}
+                    className={`p-4 sm:p-7 lg:p-8 flex items-center gap-3 sm:gap-4 hover:bg-white/[0.02] transition-colors ${borderClasses}`}
                   >
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] flex items-center justify-center shrink-0 shadow-[0_8px_20px_-6px_rgba(99,102,241,0.55)]">
-                      <Icon className="w-5 h-5 text-white" />
+                    <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] flex items-center justify-center shrink-0 shadow-[0_8px_20px_-6px_rgba(99,102,241,0.55)]">
+                      <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                     </div>
-                    <div>
-                      <p className="font-display text-2xl sm:text-3xl font-bold text-white leading-none mb-1.5">
+                    <div className="min-w-0">
+                      <p className="font-display text-xl sm:text-3xl font-bold text-white leading-none mb-1">
                         {stat.value}
                       </p>
-                      <p className="text-xs sm:text-sm text-slate-400">
+                      <p className="text-[11px] sm:text-sm text-slate-400 leading-tight">
                         {stat.label}
                       </p>
                     </div>
@@ -149,7 +157,15 @@ const AboutSection = () => {
       <Dialog open={terminalOpen} onOpenChange={setTerminalOpen}>
         <DialogContent className="max-w-xl bg-transparent border-none p-0 shadow-none">
           <DialogTitle className="sr-only">Interactive Developer Terminal</DialogTitle>
-          <TerminalView />
+          <Suspense
+            fallback={
+              <div className="h-[400px] rounded-2xl bg-[#0B0F1F] border border-white/[0.12] flex items-center justify-center font-mono text-xs text-slate-400">
+                Booting ITZBOBO OS...
+              </div>
+            }
+          >
+            <TerminalView />
+          </Suspense>
         </DialogContent>
       </Dialog>
     </section>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Send, X, ArrowUpRight, Download, RotateCcw } from 'lucide-react';
 import {
   askBoboAI,
@@ -6,7 +6,8 @@ import {
   type BoboActionLink,
 } from '@/lib/boboKnowledge';
 import { trackVisitorAction } from '@/lib/visitorTracker';
-import BoboPet3D from './BoboPet3D';
+
+const BoboPet3D = lazy(() => import('./BoboPet3D'));
 
 interface ChatMessage {
   id: string;
@@ -87,6 +88,17 @@ const BoboPetAI = () => {
       window.setTimeout(() => inputRef.current?.focus(), 120);
     }
   }, [chatOpen]);
+
+  // Allow Command Palette or external triggers to open Bobo AI chat
+  useEffect(() => {
+    const onOpenEvent = () => {
+      setChatOpen(true);
+      setShowGreeting(false);
+      triggerWave(1800);
+    };
+    window.addEventListener('open-bobo-ai', onOpenEvent);
+    return () => window.removeEventListener('open-bobo-ai', onOpenEvent);
+  }, []);
 
   // Close chat on Escape
   useEffect(() => {
@@ -376,13 +388,21 @@ const BoboPetAI = () => {
             ? 'translate3d(0, 0, 0)'
             : `translate3d(${followOffset.x}px, ${followOffset.y}px, 0)`,
         }}
-        className="pointer-events-auto group relative w-[98px] h-[98px] sm:w-[112px] sm:h-[112px] flex items-center justify-center transition-transform duration-500 ease-out focus:outline-none cursor-pointer"
+        className="pointer-events-auto group relative w-[78px] h-[78px] sm:w-[104px] sm:h-[104px] lg:w-[112px] lg:h-[112px] flex items-center justify-center transition-transform duration-500 ease-out focus:outline-none cursor-pointer"
       >
         <span
           className="absolute inset-3 rounded-full bg-gradient-to-tr from-[#6366F1]/30 to-[#A855F7]/25 blur-xl group-hover:opacity-100 opacity-75 transition-opacity pointer-events-none"
           aria-hidden="true"
         />
-        <BoboPet3D isWaving={isWaving} isChatOpen={chatOpen} />
+        <Suspense
+          fallback={
+            <div className="w-16 h-16 rounded-full bg-[#111730] border border-primary/40 flex items-center justify-center text-indigo-300 font-display text-xs font-bold">
+              AI
+            </div>
+          }
+        >
+          <BoboPet3D isWaving={isWaving} isChatOpen={chatOpen} />
+        </Suspense>
       </button>
 
       <style>{`

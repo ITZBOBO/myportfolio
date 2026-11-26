@@ -38,7 +38,7 @@ const ITEMS: VaultItem[] = [
     category: 'Builder Life',
     caption:
       'Where RepoPilot, SocioBud, and BOBO AI come together — clean architecture, dark mode, and TypeScript end-to-end.',
-    span: 'md:col-span-2 md:row-span-2',
+    span: 'col-span-2 row-span-2',
   },
   {
     id: '02',
@@ -50,7 +50,7 @@ const ITEMS: VaultItem[] = [
     category: 'Milestones',
     caption:
       "Presenting the RUNSA Digital Voting System — adopted by Redeemer's University in 2026 for student elections.",
-    span: 'md:col-span-2',
+    span: 'col-span-2',
   },
   {
     id: '03',
@@ -786,10 +786,10 @@ const GallerySection = () => {
           </div>
         </div>
 
-        {/* Bento Grid */}
+        {/* Bento Grid (True 2-col Bento on Mobile, 4-col on Desktop) */}
         <div
           ref={gridRef}
-          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 auto-rows-[230px] grid-flow-dense gap-4 md:gap-5"
+          className="grid grid-cols-2 md:grid-cols-4 auto-rows-[160px] sm:auto-rows-[200px] md:auto-rows-[230px] grid-flow-dense gap-3 sm:gap-4 md:gap-5"
         >
           {ITEMS.map((item) => (
             <div
