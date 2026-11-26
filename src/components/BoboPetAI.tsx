@@ -346,7 +346,7 @@ const BoboPetAI = () => {
 
       {/* Floating Greeting Speech Bubble */}
       {!chatOpen && showGreeting && !greetingDismissed && (
-        <div className="pointer-events-auto relative mb-1 mr-2 max-w-[235px] rounded-2xl rounded-br-sm bg-[#0D1224]/95 border border-primary/35 px-3.5 py-2.5 shadow-[0_14px_36px_rgba(0,0,0,0.65)] backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <div className="pointer-events-auto relative mb-1 mr-2 max-w-[205px] sm:max-w-[235px] rounded-2xl rounded-br-sm bg-[#0D1224]/95 border border-primary/35 px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_14px_36px_rgba(0,0,0,0.65)] backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-300">
           <button
             type="button"
             onClick={(e) => {

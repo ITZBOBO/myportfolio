@@ -137,7 +137,68 @@ const HeroSection = () => {
           </div>
 
           {/* Right Pop-Out Portrait + Purple Orb Behind + Desktop Floating Code Card */}
-          <div className="col-span-5 lg:col-span-6 relative flex items-end justify-center lg:justify-end">
+          <div className="col-span-5 lg:col-span-6 relative flex flex-col items-center lg:items-end justify-end self-stretch">
+            {/* Mobile-only Architectural Pattern & Status Accent (fills upper-right balance cleanly) */}
+            <div
+              className="lg:hidden relative w-full flex-1 min-h-[110px] sm:min-h-[140px] flex flex-col items-end justify-start pt-1 pointer-events-none select-none overflow-visible"
+              aria-hidden="true"
+            >
+              {/* Softly masked dot-matrix field */}
+              <div
+                className="absolute -top-2 -right-2 w-36 h-36 sm:w-48 sm:h-48 dot-matrix opacity-70"
+                style={{
+                  maskImage:
+                    'radial-gradient(circle at 70% 35%, black 20%, transparent 75%)',
+                  WebkitMaskImage:
+                    'radial-gradient(circle at 70% 35%, black 20%, transparent 75%)',
+                }}
+              />
+
+              {/* Subtle concentric orbital arc + tech crosshairs SVG */}
+              <svg
+                viewBox="0 0 180 150"
+                fill="none"
+                className="absolute -top-3 -right-3 w-[165px] sm:w-[210px] h-auto text-[#818CF8]/35"
+              >
+                <defs>
+                  <linearGradient id="mobileArcGrad" x1="0" y1="0" x2="180" y2="150" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#6366F1" stopOpacity="0.05" />
+                    <stop offset="50%" stopColor="#818CF8" stopOpacity="0.45" />
+                    <stop offset="100%" stopColor="#A855F7" stopOpacity="0.1" />
+                  </linearGradient>
+                </defs>
+                {/* Concentric orbital curves echoing the portrait circle below */}
+                <circle
+                  cx="105"
+                  cy="145"
+                  r="82"
+                  stroke="url(#mobileArcGrad)"
+                  strokeWidth="1"
+                  strokeDasharray="4 6"
+                />
+                <circle
+                  cx="105"
+                  cy="145"
+                  r="116"
+                  stroke="url(#mobileArcGrad)"
+                  strokeWidth="1"
+                />
+                {/* Crisp geometric + crosshairs */}
+                <path d="M36 32v10M31 37h10" stroke="#818CF8" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
+                <path d="M148 22v8M144 26h8" stroke="#A78BFA" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
+                <circle cx="62" cy="72" r="2.2" fill="#818CF8" fillOpacity="0.7" />
+                <circle cx="136" cy="58" r="1.8" fill="#A78BFA" fillOpacity="0.6" />
+              </svg>
+
+              {/* Quiet floating availability pill tucked in top-right */}
+              <div className="relative z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0D1224]/85 border border-white/[0.1] backdrop-blur-md shadow-[0_6px_20px_rgba(0,0,0,0.4)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]" />
+                <span className="font-mono text-[9.5px] sm:text-[10.5px] text-slate-300 tracking-wide">
+                  Open to Work
+                </span>
+              </div>
+            </div>
+
             <div className="relative w-full max-w-[190px] sm:max-w-[300px] lg:max-w-[500px] h-[205px] sm:h-[310px] lg:h-[490px] flex items-end justify-center">
               {/* Top-Right Dot Matrix Accent */}
               <div
